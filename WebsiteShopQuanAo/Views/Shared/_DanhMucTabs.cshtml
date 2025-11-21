@@ -1,0 +1,27 @@
+﻿@model IEnumerable<WebsiteShopQuanAo.Models.DANH_MUC>
+
+<ul class="nav" role="tablist">
+    <li>
+        <a class="active"
+           data-toggle="tab"
+           href="#all"
+           role="tab"
+           aria-controls="all"
+           aria-selected="true">
+            All
+        </a>
+    </li>
+
+    @foreach (var dm in Model)
+    {
+        <li>
+            <a data-toggle="tab"
+               href="#dm_@dm.MADM"
+               role="tab"
+               aria-controls="dm_@dm.MADM"
+               aria-selected="false">
+                @dm.TENDM
+            </a>
+        </li>
+    }
+</ul>

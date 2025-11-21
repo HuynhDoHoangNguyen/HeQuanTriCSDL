@@ -1,0 +1,240 @@
+﻿@model WebsiteShopQuanAo.Models.ProductListVM
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_MainUserLayout.cshtml";
+}
+
+<div class="shop_section shop_reverse">
+    <div class="container">
+        <div class="row">
+
+            <!-- SIDEBAR -->
+            <div class="col-lg-3 col-md-12">
+                <aside class="sidebar_widget">
+                    <div class="widget_inner">
+
+                        <div class="widget_list widget_categories">
+                            <p class="newsletter_text">Danh mục</p>
+                            @Html.Partial("_DanhMucSidebar", Model.DanhMuc)
+                        </div>
+
+                    </div>
+                    <div class="widget_inner">
+                        @using (Html.BeginForm("Index", "Product", FormMethod.Get))
+                        {
+                            <label for="keyword">Tìm kiếm sản phẩm</label>
+                            <input type="text" name="keyword" id="keyword" class="form-control mb-2"
+                                   placeholder="Tìm theo tên..."
+                                   value="@Model.Keyword" />
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <input type="number" name="priceMin" class="form-control mb-2"
+                                           placeholder="Giá từ"
+                                           value="@(Model.PriceMin.HasValue ? Model.PriceMin.ToString() : "")" />
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" name="priceMax" class="form-control mb-2"
+                                           placeholder="Đến"
+                                           value="@(Model.PriceMax.HasValue ? Model.PriceMax.ToString() : "")" />
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">Tìm kiếm</button>
+
+                            <a href="@Url.Action("Index", "Product")" class="btn btn-secondary btn-block mt-2">
+                                Reset
+                            </a>
+                        }
+
+                    </div>
+                </aside>
+            </div>
+
+
+
+            <!-- CONTENT -->
+            <div class="col-lg-9 col-md-12">
+
+                <div class="breadcrumb_content">
+                    <ul>
+                        <li><a href="@Url.Action("Index","Home")">Trang chủ</a></li>
+                        <li>Sản phẩm</li>
+                    </ul>
+                </div>
+
+                <div class="shop_banner d-flex align-items-center"
+                     data-bgimg="/UI_User/assets/img/bg/shop_bg.jpg">
+                    <div class="shop_banner_text">
+                        <h2>DANH SÁCH CÁC SẢN PHẨM</h2>
+                        <p>HÃY LỰA CHỌN THEO PHÔNG CÁCH CỦA BẠN</p>
+                    </div>
+                </div>
+
+                <!-- DANH SÁCH SẢN PHẨM -->
+                <div class="row shop_wrapper">
+
+                    @foreach (var sp in Model.SanPham)
+                    {
+                        var hinh = sp.HINH_ANH_SP.FirstOrDefault()?.TENHINHANH;
+                        var gia = sp.CHI_TIET_SP.Min(x => x.GIABAN) ?? 0;
+
+                        <div class="col-lg-4 col-md-4 col-sm-6 col-6 ">
+                            <div class="single_product">
+                                <figure>
+                                    <div class="product_thumb">
+                                        <a href="@Url.Action("Details", "Product", new { id = sp.MASP })">
+                                            <img class="primary_img" src="@Url.Content("~/UI_User/assets/img/product/" + hinh)" alt="@sp.TENSP" />
+                                        </a>
+                                        <div class="product_action">
+                                            <ul>
+                                                <li class="wishlist">
+                                                    <a href="#" data-tippy="Wishlist"
+                                                       data-tippy-inertia="true" data-tippy-delay="50"
+                                                       data-tippy-arrow="true" data-tippy-placement="left">
+                                                        <i class="icon-heart icons"></i>
+                                                    </a>
+                                                </li>
+                                                <li class="quick_view">
+                                                    <a data-toggle="modal" data-target="#modal_box"
+                                                       data-tippy="Quick View" href="#" data-tippy-inertia="true"
+                                                       data-tippy-delay="50" data-tippy-arrow="true"
+                                                       data-tippy-placement="left">
+                                                        <i class="icon-size-fullscreen icons"></i>
+                                                    </a>
+                                                </li>
+                                                <li class="compare">
+                                                    <a data-tippy="Compare" href="#"
+                                                       data-tippy-inertia="true" data-tippy-delay="50"
+                                                       data-tippy-arrow="true" data-tippy-placement="left">
+                                                        <i class="icon-refresh icons"></i>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <figcaption class="product_content text-center">
+                                       
+                                        <h4 class="product_name">
+                                            <a href="@Url.Action("Details", "Product", new { id = sp.MASP })">
+                                                @sp.TENSP
+                                            </a>
+                                        </h4>
+
+                                        <p class="align-text-bottom">
+                                            @sp.MOTA
+                                        </p>
+
+                                        <div class="price_box">
+                                            <span class="current_price">@gia.ToString("N0") đ</span>
+                                        </div>
+
+                                        <a class="btn btn-primary"
+                                           href="@Url.Action("Details", "Product", new { id = sp.MASP })"
+                                           data-tippy="View Detail"
+                                           data-tippy-inertia="true" data-tippy-delay="50"
+                                           data-tippy-arrow="true" data-tippy-placement="top">
+                                            Chi tiết sản phẩm
+                                        </a>
+                                    </figcaption>
+                                </figure>
+
+
+                            </div>
+
+                        </div>
+
+
+
+                    }
+                </div>
+
+
+                <!-- PHÂN TRANG -->
+                <div class="pagination_style pagination justify-content-center">
+                    <ul class="d-flex">
+                        @{
+                            int totalPages = (int)Math.Ceiling((double)Model.Total / Model.PageSize);
+                        }
+
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            <li>
+                                <a class="@(Model.Page == i ? "current" : "")"
+                                   href="@Url.Action("Index","Product", new { page = i, madm = Model.MaDM, keyword = Model.Keyword })">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+@*@model IEnumerable<WebsiteShopQuanAo.Models.SAN_PHAM>
+
+    @{
+        ViewBag.Title = "Index";
+        Layout = "~/Views/Shared/_MainUserLayout.cshtml";
+    }
+
+    <h2>Index</h2>
+
+    <p>
+        @Html.ActionLink("Create New", "Create")
+    </p>
+    <table class="table">
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.TENSP)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MOTA)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SOLUONGTON)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TRANGTHAI)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DANH_MUC.TENDM)
+            </th>
+            <th></th>
+        </tr>
+
+    @foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.TENSP)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MOTA)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.SOLUONGTON)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TRANGTHAI)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.DANH_MUC.TENDM)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { id=item.MASP }) |
+                @Html.ActionLink("Details", "Details", new { id=item.MASP }) |
+                @Html.ActionLink("Delete", "Delete", new { id=item.MASP })
+            </td>
+        </tr>
+    }
+
+    </table>*@

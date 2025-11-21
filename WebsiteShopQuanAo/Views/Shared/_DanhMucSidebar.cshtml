@@ -1,0 +1,13 @@
+﻿@model IEnumerable<WebsiteShopQuanAo.Models.DANH_MUC>
+
+<ul class="widget_dropdown_categories collapse show" id="categories">
+    @foreach (var dm in Model)
+    {
+        <li>
+            <a href="@Url.Action("Index", "Product", new { madm = dm.MADM })">
+                @dm.TENDM
+            </a>
+        </li>
+    }
+</ul>
+

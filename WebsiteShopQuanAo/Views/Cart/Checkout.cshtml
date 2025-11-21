@@ -1,0 +1,116 @@
+﻿@model WebsiteShopQuanAo.Models.CheckoutVM
+@{
+    ViewBag.Title = "Thanh toán";
+    Layout = "~/Views/Shared/_MainUserLayout.cshtml";
+}
+
+<div class="checkout_section" id="accordion" style="margin-top:150px">
+    <div class="container">
+
+        <div class="checkout_form">
+            <div class="row">
+
+                <!-- ================== THÔNG TIN KHÁCH HÀNG ================== -->
+                <div class="col-lg-7 col-md-6">
+                    @using (Html.BeginForm("Checkout", "Cart", FormMethod.Post))
+                    {
+                        <h3>Thông tin giao hàng</h3>
+
+                        <!-- Tên khách -->
+                        <div class="checkout_form_input">
+                            <label>Họ và tên <span>*</span></label>
+                            @Html.TextBoxFor(m => m.TenKH, new { @class = "form-control", placeholder = "Nguyễn Văn A" })
+                            @Html.ValidationMessageFor(m => m.TenKH, "", new { @class = "text-danger" })
+                        </div>
+
+                        <!-- SĐT -->
+                        <div class="checkout_form_input">
+                            <label>Số điện thoại <span>*</span></label>
+                            @Html.TextBoxFor(m => m.SDT, new { @class = "form-control", placeholder = "090xxxxxxx" })
+                            @Html.ValidationMessageFor(m => m.SDT, "", new { @class = "text-danger" })
+                        </div>
+
+                        <!-- Email -->
+                        <div class="checkout_form_input">
+                            <label>Email</label>
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "example@gmail.com" })
+                        </div>
+
+                        <!-- Địa chỉ -->
+                        <div class="checkout_form_input">
+                            <label>Địa chỉ giao hàng <span>*</span></label>
+                            @Html.TextAreaFor(m => m.DiaChi, new { @class = "form-control", rows = 3, placeholder = "Số nhà, đường, phường, quận..." })
+                            @Html.ValidationMessageFor(m => m.DiaChi, "", new { @class = "text-danger" })
+                        </div>
+
+                        <!-- Phương thức thanh toán -->
+                        <div class="checkout_form_input">
+                            <label>Phương thức thanh toán <span>*</span></label>
+                            @Html.DropDownListFor(m => m.PaymentMethod,
+                                Model.PaymentMethods,
+                                "-- Chọn phương thức --",
+                                new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.PaymentMethod, "", new { @class = "text-danger" })
+                        </div>
+
+                        <button type="submit" class="btn btn-primary mt-3 w-100">
+                            ĐẶT HÀNG
+                        </button>
+                    }
+                </div>
+
+                <!-- ================== ĐƠN HÀNG ================== -->
+                <div class="col-lg-5 col-md-6">
+                    <div class="order_table_right">
+                        <h3>Đơn hàng của bạn</h3>
+
+                        <div class="order_table table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-right">Tổng</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var item in Model.Cart)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @item.TenSP <br />
+                                                <small>Màu: @item.TenMau – Size: @item.TenSize</small><br />
+                                                x @item.SoLuong
+                                            </td>
+                                            <td class="text-right">
+                                                @item.ThanhTien.ToString("N0") đ
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        <th>Tạm tính</th>
+                                        <td class="text-right">
+                                            @Model.Cart.Sum(x => x.ThanhTien).ToString("N0") đ
+                                        </td>
+                                    </tr>
+                                    <tr class="order_total">
+                                        <th>Tổng cộng</th>
+                                        <td class="text-right">
+                                            @Model.Cart.Sum(x => x.ThanhTien).ToString("N0") đ
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>

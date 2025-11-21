@@ -1,0 +1,64 @@
+﻿@model List<WebsiteShopQuanAo.Models.CartItem>
+
+<div class="mini_cart">
+
+
+    <div class="cart_gallery">
+        <div class="cart_close">
+            <div class="cart_text"><h3>Giỏ hàng</h3></div>
+            <div class="mini_cart_close">
+                <a href="javascript:void(0)"><i class="icon-close icons"></i></a>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <p class="text-center p-3">Giỏ hàng trống</p>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <div class="cart_item">
+                    <div class="cart_img">
+                        <a href="@Url.Action("Details","Product", new { id = item.MaSP })">
+                            <img src="@Url.Content("~/UI_User/assets/img/product/" + item.Hinh)" />
+                        </a>
+                    </div>
+                    <div class="cart_info">
+                        <a href="#">@item.TenSP</a>
+                        <p>@item.SoLuong x <span>@item.Gia.ToString("N0") đ</span></p>
+                        <small>Màu: @item.MaMau – Size: @item.MaSize</small>
+                    </div>
+                    <div class="cart_remove">
+                        <a href="#"><i class="icon-close icons"></i></a>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="mini_cart_table">
+        <div class="cart_table_border">
+            <div class="cart_total">
+                <span>Tổng:</span>
+                <span class="price">
+                    @Model.Sum(x => x.Gia).ToString("N0") đ
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mini_cart_footer">
+        <div class="cart_button">
+            <a href="@Url.Action("Index","Cart")">
+                <i class="fa fa-shopping-cart"></i> Xem giỏ hàng
+            </a>
+        </div>
+        <div class="cart_button">
+            <a href="@Url.Action("Checkout","Cart")">
+                <i class="fa fa-sign-in"></i> Thanh toán
+            </a>
+        </div>
+    </div>
+</div>

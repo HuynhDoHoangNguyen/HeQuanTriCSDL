@@ -1,0 +1,174 @@
+﻿@model List<WebsiteShopQuanAo.Models.CartItem>
+
+@{
+    ViewBag.Title = "Giỏ hàng";
+    Layout = "~/Views/Shared/_MainUserLayout.cshtml";
+}
+
+<div class="shopping_cart_area" style="margin-top:150px;">
+    <div class="container">
+
+        @if (Model == null || !Model.Any())
+        {
+            <h3 class="text-center mt-5 mb-4">Giỏ hàng trống</h3>
+            <div class="text-center">
+                <a class="btn btn-primary" href="@Url.Action("Index","Product")">
+                    Tiếp tục mua sắm
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="cart_page_inner mb-60">
+                <div class="row">
+                    <div class="col-12">
+
+                        <div class="cart_page_tabel">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Sản phẩm</th>
+                                        <th>Thông tin</th>
+                                        <th>Giá</th>
+                                        <th>Số lượng</th>
+                                        <th>Thành tiền</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr class="border-top">
+                                            <!-- Hình -->
+                                            <td>
+                                                <div class="cart_product_thumb">
+                                                    <img src="@Url.Content("~/UI_User/assets/img/product/" + item.Hinh)" />
+                                                </div>
+                                            </td>
+
+                                            <!-- Thông tin sản phẩm -->
+                                            <td>
+                                                <div class="cart_product_text">
+                                                    <h4>@item.TenSP</h4>
+                                                    <ul>
+                                                        <li><i class="ion-ios-arrow-right"></i> Màu: <span>@item.TenMau</span></li>
+                                                        <li><i class="ion-ios-arrow-right"></i> Size: <span>@item.TenSize</span></li>
+                                                    </ul>
+                                                </div>
+                                            </td>
+
+                                            <!-- Giá -->
+                                            <td>
+                                                <div class="cart_product_price">
+                                                    <span>@item.Gia.ToString("N0") đ</span>
+                                                </div>
+                                            </td>
+
+                                            <!-- Số lượng -->
+                                            <td class="product_quantity">
+                                                <div class="cart_product_quantity">
+                                                    <input type="number"
+                                                           min="1"
+                                                           value="@item.SoLuong"
+                                                           class="qty-box"
+                                                           onchange="updateQty('@item.MaSP','@item.MaMau','@item.MaSize', this.value)" />
+                                                </div>
+                                            </td>
+
+                                            <!-- Thành tiền -->
+                                            <td>
+                                                <div class="cart_product_price">
+                                                    <span>@item.ThanhTien.ToString("N0") đ</span>
+                                                </div>
+                                            </td>
+
+                                            <!-- Xóa -->
+                                            <td>
+                                                <div class="cart_product_remove text-right">
+                                                    <a href="@Url.Action("Remove", "Cart",
+                                                           new { masp = item.MaSP, mamau = item.MaMau, masize = item.MaSize })">
+                                                        <i class="ion-android-close"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Nút điều hướng -->
+                        <div class="cart_page_button border-top d-flex justify-content-between mt-3">
+                            <div>
+                                <a href="@Url.Action("Clear","Cart")"
+                                   class="btn btn-danger border">
+                                    XÓA TẤT CẢ
+                                </a>
+                            </div>
+
+                            <div class="shopping_continue_btn">
+                                <a class="btn btn-primary"
+                                   href="@Url.Action("Index","Product")">
+                                    TIẾP TỤC MUA SẮM
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tổng tiền -->
+            <div class="cart_page_bottom mb-5">
+                <div class="row">
+                    <div class="col-lg-8"></div>
+
+                    <div class="col-lg-4 col-md-6 col-sm-8">
+                        <div class="grand_totall_area">
+
+                            <div class="grand_totall_inner border-bottom">
+                                <div class="cart_subtotal d-flex justify-content-between">
+                                    <p>Tạm tính</p>
+                                    <span>
+                                        @Model.Sum(x => x.ThanhTien).ToString("N0") đ
+                                    </span>
+                                </div>
+
+                                <div class="cart_grandtotal d-flex justify-content-between">
+                                    <p>Tổng cộng</p>
+                                    <span>
+                                        @Model.Sum(x => x.ThanhTien).ToString("N0") đ
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="proceed_checkout_btn">
+                                <a class="btn btn-primary w-100 mt-3" href="@Url.Action("Checkout", "Cart")">
+                                    Thanh toán
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    function updateQty(masp, mamau, masize, qty) {
+        $.post("@Url.Action("UpdateQty","Cart")",
+            {
+                masp: masp,
+                mamau: mamau,
+                masize: masize,
+                quantity: qty
+            },
+            function () {
+                location.reload();
+            });
+    }
+</script>
